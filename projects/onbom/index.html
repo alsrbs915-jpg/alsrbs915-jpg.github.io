@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>카메라 없는 돌봄 허브 Case Study | GOMINGYUN PORTFOLIO</title>
+    <link rel="stylesheet" href="../../css/portfolio.css">
+</head>
+<body class="case-study-body theme-onbom">
+<header class="site-header case-study-header">
+    <a class="brand" href="../../">← Portfolio</a>
+</header>
+<main class="case-study-page">
+    <section class="case-study-hero">
+        <div class="case-study-hero-copy">
+            <span class="case-text-logo">온봄 ONBOM</span>
+            <p class="eyebrow">Case Study</p>
+            <p class="case-page-title">카메라 없는 돌봄 허브</p>
+            <p class="case-study-subtitle">WAVE 창업지원사업 · Wi-Fi 신호로 혼자 사는 어르신의 움직임 감지</p>
+            <p class="lead">카메라나 웨어러블 없이, 집 안 Wi-Fi 신호로 어르신의 재실과 움직임을 알아내는 창업 프로젝트입니다.<br /><strong>저는 부팀장 겸 개발팀장으로 엣지 서버와 배포를 맡고, 팀원 작업 분담과 코드 리뷰를 했습니다.</strong></p>
+        </div>
+        <aside class="case-study-meta" aria-label="Project summary">
+            <dl><div><dt>Program</dt><dd>2026 WAVE 창업지원사업 · Team VEXTOR</dd></div><div><dt>Period · Team</dt><dd>2026.05 – 진행 중 · 4명</dd></div><div><dt>My Role</dt><dd>부팀장 · 개발팀장, 엣지 서버 · 배포</dd></div><div><dt>Result</dt><dd>WAVE Startup Festa 2026 부스에서 인체 감지 시연</dd></div><div><dt>Tech</dt><dd>Python · FastAPI · SQLite · ESP32 · RDK X5</dd></div></dl>
+        </aside>
+    </section>
+
+    <section id="what-i-did" class="case-chapter">
+        <div class="chapter-heading">
+            <span>01</span>
+            <div>
+                <p class="eyebrow">What I Did</p>
+                <p class="chapter-title">맡은 범위: 엣지 서버 · 배포, 개발팀 리드</p>
+            </div>
+        </div>
+        <div class="case-intro-grid">
+            <article>
+                <p class="step-label">01 · 한 일</p>
+                <strong class="case-card-title">엣지 서버 구현</strong>
+                <p>FastAPI로 로그인·설치·내부 API와 DB를 만들고, 비밀번호는 안전하게(Argon2id) 저장</p>
+            </article>
+            <article>
+                <p class="step-label">02 · 한 일</p>
+                <strong class="case-card-title">개발팀 리드</strong>
+                <p>저장소 구역을 나누고, 팀원에게 작업 지시서를 써 주고 코드 리뷰</p>
+            </article>
+            <article>
+                <p class="step-label">03 · 한 일</p>
+                <strong class="case-card-title">기술 방향 정리</strong>
+                <p>"감지 기술을 바꾸자"는 심사 의견을 데이터로 검토해 현재 기술 유지를 결정</p>
+            </article>
+        </div>
+    </section>
+
+    <section id="problem-solving" class="case-chapter case-chapter-strong">
+        <div class="chapter-heading">
+            <span>02</span>
+            <div>
+                <p class="eyebrow">Problem Solving</p>
+                <p class="chapter-title">고른 것과 그 이유</p>
+            </div>
+        </div>
+        <div class="problem-highlight-layout">
+            <article class="problem-highlight-card problem-highlight-card-feature">
+                <p class="step-label">대표 사례</p>
+                <strong class="case-card-title">감지 기술을 바꿔야 할까?</strong>
+                <figure class="problem-evidence stat-evidence">
+                    <div><span>기존 활동 지표 정확도(AUC)</span><strong>0.53</strong></div>
+                    <div class="stat-arrow">↓</div>
+                    <div><span>원시 신호로 바꾼 뒤</span><strong>0.88–0.95</strong></div>
+                    <p>같은 Wi-Fi, 다른 지표</p>
+                </figure>
+                <dl class="problem-flow"><div><dt>상황</dt><dd>중간 발표에서 "다른 감지 기술(UWB)이 낫지 않냐"는 의견을 받았습니다.</dd></div><div><dt>검토</dt><dd>UWB는 부품·드라이버·실측이 없고 지원금 마감도 겹쳐 전환이 어려웠습니다.</dd></div><div><dt>결론</dt><dd>약한 건 기술이 아니라 지표였습니다. Wi-Fi를 유지하고 지표를 바꾸기로 했습니다.</dd></div></dl>
+            </article>
+            <div class="problem-highlight-grid">
+                <article class="problem-highlight-card">
+                    <p class="step-label">설계 판단</p>
+                    <strong class="case-card-title">DB 스키마를 두 벌로</strong>
+                    <dl class="problem-flow"><div><dt>상황</dt><dd>팀 기준 문서 두 개가 계정 정보의 정본 위치를 서로 반대로(허브 / 원격) 적고 있었습니다.</dd></div><div><dt>판단</dt><dd>한쪽으로 미리 정하면 결론이 뒤집혔을 때 다시 짜야 합니다.</dd></div><div><dt>결과</dt><dd>허브용과 원격용 스키마로 나눠 두고, 팀 결론이 나면 안 쓰는 쪽만 지우기로 했습니다.</dd></div></dl>
+                </article>
+                <article class="problem-highlight-card">
+                    <p class="step-label">설계 판단</p>
+                    <strong class="case-card-title">DB에 넣을 규칙과 뺄 규칙</strong>
+                    <dl class="problem-flow"><div><dt>넣은 것</dt><dd>가구당 소유자 1명, 활성 외출 기록 1건처럼 언제나 참인 규칙은 DB 제약으로 막았습니다.</dd></div><div><dt>뺀 것</dt><dd>역할별 권한, 동의 유효성처럼 요청마다 판단이 달라지는 규칙은 코드에 두었습니다.</dd></div><div><dt>이유</dt><dd>DB에 굳히면 틀린 모양 그대로 고정되기 때문입니다.</dd></div></dl>
+                </article>
+                <article class="problem-highlight-card">
+                    <p class="step-label">보안</p>
+                    <strong class="case-card-title">응답으로 새는 정보 막기</strong>
+                    <dl class="problem-flow"><div><dt>로그인</dt><dd>계정이 있든 없든 똑같은 실패 응답을 줍니다.</dd></div><div><dt>검증 실패</dt><dd>틀린 필드 이름만 돌려주고, 보낸 값(비밀번호, 페어링 코드)은 되돌려주지 않습니다.</dd></div><div><dt>상태 확인</dt><dd>센서가 없으면 값을 지어내지 않고 '성능 저하' 상태로 답합니다.</dd></div></dl>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section id="result" class="case-chapter case-result-section">
+        <div class="chapter-heading">
+            <span>03</span>
+            <div>
+                <p class="eyebrow">Result</p>
+                <p class="chapter-title">전시 부스에서 인체 감지까지 시연했고, 낙상 판정은 다음 과제입니다.</p>
+            </div>
+        </div>
+        <div class="case-result-grid">
+            <article>
+                <strong>성과</strong>
+                <ul><li>WAVE Startup Festa 2026 부스 시연</li><li>2026 WAVE 창업지원사업 참여 (진행 중)</li></ul>
+            </article>
+            <article>
+                <strong>기여</strong>
+                <ul><li>엣지 서버 · 배포</li><li>구역 분담 · 작업 지시서 · 코드 리뷰</li></ul>
+            </article>
+            <article>
+                <strong>남은 과제</strong>
+                <ul><li>원시 신호 기반 활동 지표 적용</li><li>낙상 판정</li><li>실제 가정 설치 시험</li></ul>
+            </article>
+        </div>
+    </section>
+
+    <section id="github" class="case-chapter case-github-section">
+        <div class="chapter-heading">
+            <span>04</span>
+            <div>
+                <p class="eyebrow">Repository</p>
+                <p class="chapter-title">창업팀 저장소라 비공개입니다. 필요하시면 범위를 협의해 보여드리겠습니다.</p>
+            </div>
+        </div>
+        <div class="github-panel">
+            <a href="https://github.com/alsrbs915-jpg" target="_blank" rel="noreferrer">
+                <span>GitHub Profile</span>
+                <strong>github.com/alsrbs915-jpg</strong>
+            </a>
+            <a href="mailto:alsrbs915@gmail.com">
+                <span>Request</span>
+                <strong>저장소 열람 요청하기</strong>
+            </a>
+            <a href="../../" class="back-link">← 메인 포트폴리오로 돌아가기</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

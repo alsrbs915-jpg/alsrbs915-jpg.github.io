@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ErumPay Case Study | GOMINGYUN PORTFOLIO</title>
+    <link rel="stylesheet" href="../../css/portfolio.css">
+</head>
+<body class="case-study-body ">
+<header class="site-header case-study-header">
+    <a class="brand" href="../../">← Portfolio</a>
+</header>
+<main class="case-study-page">
+    <section class="case-study-hero">
+        <div class="case-study-hero-copy">
+            <img class="case-study-logo" src="./erumpay-logo.png" alt="ErumPay">
+            <p class="eyebrow">Case Study</p>
+            <p class="case-page-title">ErumPay</p>
+            <p class="case-study-subtitle">QR 기반 간편결제 서비스</p>
+            <p class="lead">QR로 결제하면 그 순간 가장 유리한 카드를 골라 주는 간편결제 서비스입니다.<br /><strong>구현에서는 인증 서버(auth-service)를 맡아, 로그인부터 토큰·간편 비밀번호까지 만들었습니다.</strong></p>
+        </div>
+        <aside class="case-study-meta" aria-label="Project summary">
+            <dl><div><dt>Program</dt><dd>LG CNS AM Inspire Camp 4기 · 금융</dd></div><div><dt>Period · Team</dt><dd>2025.12 – 2026.06 · 8명</dd></div><div><dt>My Role</dt><dd>auth-service 전담 · 가입·인증 앱 화면</dd></div><div><dt>Result</dt><dd>LG CNS AM Inspire Camp 4기 최종 프로젝트 대상 (팀)</dd></div><div><dt>Tech</dt><dd>Spring Boot 3 · Spring Security · JWT · Redis · React Native</dd></div></dl>
+        </aside>
+    </section>
+
+    <section id="what-i-did" class="case-chapter">
+        <div class="chapter-heading">
+            <span>01</span>
+            <div>
+                <p class="eyebrow">What I Did</p>
+                <p class="chapter-title">맡은 범위: 인증 서버(auth-service)와 가입·인증 앱 화면</p>
+            </div>
+        </div>
+        <div class="case-intro-grid">
+            <article>
+                <p class="step-label">01 · 한 일</p>
+                <strong class="case-card-title">카카오 로그인 · 회원가입</strong>
+                <p>카카오 OAuth 2.0으로 로그인하고, 약관·문자 인증·PIN 설정까지 가입 흐름 완성</p>
+            </article>
+            <article>
+                <p class="step-label">02 · 한 일</p>
+                <strong class="case-card-title">토큰 인증 체계</strong>
+                <p>JWT(Access 30분 · Refresh 14일), 쓸 때마다 바뀌는 Refresh 토큰과 로그아웃 차단</p>
+            </article>
+            <article>
+                <p class="step-label">03 · 한 일</p>
+                <strong class="case-card-title">간편 비밀번호 · 문자 인증</strong>
+                <p>6자리 PIN 검증과 잠금, 문자 인증 재요청 제한</p>
+            </article>
+        </div>
+    </section>
+
+    <section id="problem-solving" class="case-chapter case-chapter-strong">
+        <div class="chapter-heading">
+            <span>02</span>
+            <div>
+                <p class="eyebrow">Problem Solving</p>
+                <p class="chapter-title">고른 것과 그 이유 (전체 장애 기록 44건 중)</p>
+            </div>
+        </div>
+        <div class="problem-highlight-layout">
+            <article class="problem-highlight-card problem-highlight-card-feature">
+                <p class="step-label">대표 사례</p>
+                <strong class="case-card-title">서버 오류가 "권한 없음(403)"으로 보인 문제</strong>
+                <figure class="problem-evidence stat-evidence">
+                    <div><span>화면에 보인 오류</span><strong>403</strong></div>
+                    <div class="stat-arrow">↓</div>
+                    <div><span>실제 오류</span><strong>500</strong></div>
+                    <p>며칠간 권한 설정만 봤던 문제</p>
+                </figure>
+                <dl class="problem-flow"><div><dt>상황</dt><dd>친구 API만 403이 나서 권한 문제로 보고, 며칠 동안 보안 설정을 들여다봤습니다.</dd></div><div><dt>원인</dt><dd>실제로는 서버 오류(500)였는데, 보안 설정이 오류 페이지까지 막아 403으로 바뀌었습니다.</dd></div><div><dt>결과</dt><dd>오류 경로(/error)를 열자 실제 원인 두 가지(Kafka 타임아웃, 트랜잭션 밖 지연 로딩)가 보였고, 각각 고쳤습니다.</dd></div></dl>
+            </article>
+            <div class="problem-highlight-grid">
+                <article class="problem-highlight-card">
+                    <p class="step-label">설계 판단</p>
+                    <strong class="case-card-title">카카오 로그인 방식 고르기</strong>
+                    <dl class="problem-flow"><div><dt>선택지</dt><dd>시스템 브라우저 / 앱 안 WebView / 백엔드 경유, 세 가지를 비교했습니다.</dd></div><div><dt>판단</dt><dd>개발 환경(Expo Go)에서는 카카오 네이티브 SDK를 쓸 수 없었고, 브라우저 방식은 앱을 벗어납니다.</dd></div><div><dt>결과</dt><dd>앱을 벗어나지 않는 WebView를 고르고, 로그인 완료 주소를 감지하는 로직을 넣었습니다.</dd></div></dl>
+                </article>
+                <article class="problem-highlight-card">
+                    <p class="step-label">보안 로직</p>
+                    <strong class="case-card-title">PIN을 틀려도 잠금이 안 걸림</strong>
+                    <dl class="problem-flow"><div><dt>원인</dt><dd>PIN 오류 예외와 함께 트랜잭션이 롤백되며, 늘린 실패 횟수도 되돌아갔습니다.</dd></div><div><dt>판단</dt><dd>실패 횟수는 오류가 나도 반드시 남아야 하는 값입니다.</dd></div><div><dt>결과</dt><dd>그 예외에서는 롤백하지 않도록(noRollbackFor) 바꿔 5회·10회 잠금이 걸리게 했습니다.</dd></div></dl>
+                </article>
+                <article class="problem-highlight-card">
+                    <p class="step-label">세션</p>
+                    <strong class="case-card-title">탈퇴해도 로그인 상태가 유지됨</strong>
+                    <dl class="problem-flow"><div><dt>원인</dt><dd>앱이 기기에 토큰이 "있기만 하면" 로그인으로 봤고, 로그아웃 API가 실패하면 기기 토큰을 지우지 않았습니다.</dd></div><div><dt>판단</dt><dd>서버 DB와 기기 저장소는 따로 정리해야 합니다. 서버 실패가 기기 정리를 막으면 안 됩니다.</dd></div><div><dt>결과</dt><dd>앱 시작 때 서버에서 토큰을 확인하고, 기기 세션 정리는 finally로 옮겼습니다.</dd></div></dl>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section id="architecture" class="case-chapter architecture-section">
+        <div class="chapter-heading">
+            <span>03</span>
+            <div>
+                <p class="eyebrow">Architecture</p>
+                <p class="chapter-title">앱의 모든 요청은 제가 만든 인증 서버의 토큰으로 검증됩니다.</p>
+            </div>
+        </div>
+        <div class="architecture-map" aria-label="architecture">
+            <span>React Native 앱</span>
+            <svg class="architecture-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+            <span>API Gateway</span>
+            <svg class="architecture-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+            <span>auth-service</span>
+            <svg class="architecture-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+            <span>MySQL · Redis</span>
+        </div>
+    </section>
+
+    <section id="result" class="case-chapter case-result-section">
+        <div class="chapter-heading">
+            <span>04</span>
+            <div>
+                <p class="eyebrow">Result</p>
+                <p class="chapter-title">LG CNS AM Inspire Camp 4기 최종 프로젝트에서 대상을 받았습니다. (팀)</p>
+            </div>
+        </div>
+        <div class="case-result-grid">
+            <article>
+                <strong>성과</strong>
+                <ul><li>LG CNS AM Inspire Camp 4기 대상 (팀)</li></ul>
+            </article>
+            <article>
+                <strong>기여</strong>
+                <ul><li>인증 서버(auth-service)</li><li>가입·인증 앱 화면</li><li>장애 44건 원인·해결 기록</li></ul>
+            </article>
+            <article>
+                <strong>남은 과제</strong>
+                <ul><li>교육과정 데모라 실사용자 지표 없음</li><li>인증 흐름 테스트 자동화</li></ul>
+            </article>
+        </div>
+    </section>
+
+    <section id="github" class="case-chapter case-github-section">
+        <div class="chapter-heading">
+            <span>05</span>
+            <div>
+                <p class="eyebrow">Repository</p>
+                <p class="chapter-title">프로젝트 저장소는 공개되어 있습니다. auth-service와 mobile-app에서 제 커밋을 볼 수 있습니다.</p>
+            </div>
+        </div>
+        <div class="github-panel">
+            <a href="https://github.com/ErumPay" target="_blank" rel="noreferrer">
+                <span>Project Repositories</span>
+                <strong>github.com/ErumPay</strong>
+            </a>
+            <a href="https://mynote33964.tistory.com/" target="_blank" rel="noreferrer">
+                <span>Blog</span>
+                <strong>주차별 회고 보기</strong>
+            </a>
+            <a href="../../" class="back-link">← 메인 포트폴리오로 돌아가기</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

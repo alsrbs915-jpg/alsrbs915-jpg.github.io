@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>다중 환자 심전도 추론 서버 Case Study | GOMINGYUN PORTFOLIO</title>
+    <link rel="stylesheet" href="../../css/portfolio.css">
+</head>
+<body class="case-study-body theme-credo">
+<header class="site-header case-study-header">
+    <a class="brand" href="../../">← Portfolio</a>
+</header>
+<main class="case-study-page">
+    <section class="case-study-hero">
+        <div class="case-study-hero-copy">
+            <span class="case-text-logo">CREDO × ECG</span>
+            <p class="eyebrow">Case Study</p>
+            <p class="case-page-title">다중 환자 심전도 추론 서버</p>
+            <p class="case-study-subtitle">(주)크레도 산학 · PC 1대로 환자 100명 · 2초 안에 부정맥 판정</p>
+            <p class="lead">병동 환자 100명의 심전도를 한 서버가 동시에 받아 부정맥을 판정하는 기업 과제입니다.<br /><strong>저는 데이터를 받아 판정 워커까지 넘기는 수신부·큐·워커풀을 만들고, 배포와 모니터링을 맡았습니다.</strong></p>
+        </div>
+        <aside class="case-study-meta" aria-label="Project summary">
+            <dl><div><dt>Program</dt><dd>(주)크레도 × 연세대 미래캠퍼스 AI 산학</dd></div><div><dt>Period · Team</dt><dd>2026.09 – 2026.12 · 5명</dd></div><div><dt>My Role</dt><dd>수신부 · 큐 · 워커풀 · 배포 · 모니터링</dd></div><div><dt>Result</dt><dd>성과발표회 발표 · 참가상</dd></div><div><dt>Tech</dt><dd>Python · MQTT · Docker Compose · Prometheus · Grafana</dd></div></dl>
+        </aside>
+    </section>
+
+    <section id="what-i-did" class="case-chapter">
+        <div class="chapter-heading">
+            <span>01</span>
+            <div>
+                <p class="eyebrow">What I Did</p>
+                <p class="chapter-title">맡은 범위: 수신부 · 큐 · 워커풀, 배포와 모니터링</p>
+            </div>
+        </div>
+        <div class="case-intro-grid">
+            <article>
+                <p class="step-label">01 · 한 일</p>
+                <strong class="case-card-title">수신부 · 큐 · 워커풀 구현</strong>
+                <p>환자 100명 동시 처리에서 판정 지연 p95 149.8ms, 21개 부하 조합 유실 0건</p>
+            </article>
+            <article>
+                <p class="step-label">02 · 한 일</p>
+                <strong class="case-card-title">컨테이너 운영 전환</strong>
+                <p>수신부 1 + 워커 6을 Docker Compose로 운영, 이미지 50.4MB → 9.01MB</p>
+            </article>
+            <article>
+                <p class="step-label">03 · 한 일</p>
+                <strong class="case-card-title">모니터링 구축</strong>
+                <p>처리 지연 · 큐 적체 · 유실을 Grafana 대시보드로 확인</p>
+            </article>
+        </div>
+    </section>
+
+    <section id="problem-solving" class="case-chapter case-chapter-strong">
+        <div class="chapter-heading">
+            <span>02</span>
+            <div>
+                <p class="eyebrow">Problem Solving</p>
+                <p class="chapter-title">고른 것과 그 이유</p>
+            </div>
+        </div>
+        <div class="problem-highlight-layout">
+            <article class="problem-highlight-card problem-highlight-card-feature">
+                <p class="step-label">대표 사례</p>
+                <strong class="case-card-title">컨테이너로 옮기자 판정 지연이 230초로</strong>
+                <figure class="problem-evidence stat-evidence">
+                    <div><span>수정 전</span><strong>230 s</strong></div>
+                    <div class="stat-arrow">↓</div>
+                    <div><span>수정 후 p95</span><strong>179 ms</strong></div>
+                    <p>환자 100명 · 목표 2초</p>
+                </figure>
+                <dl class="problem-flow"><div><dt>상황</dt><dd>컨테이너로 옮긴 직후 판정 지연이 230초까지 늘었습니다.</dd></div><div><dt>판단</dt><dd>처음엔 모델(1리드 BiLSTM)이 무거운 탓이라고 판단했습니다. 하지만 CPU를 실제로 무엇이 쓰는지 보니 판단이 틀렸습니다.</dd></div><div><dt>원인</dt><dd>워커 6개가 각자 스레드 30개를 띄워 코어를 다투고 있었습니다. 스레드 수 설정이 빠져 있었습니다.</dd></div><div><dt>결과</dt><dd>OMP_NUM_THREADS=1을 넣고 같은 조건으로 다시 재서 p95 179ms, 유실 0건을 확인했습니다.</dd></div></dl>
+            </article>
+            <div class="problem-highlight-grid">
+                <article class="problem-highlight-card">
+                    <p class="step-label">설계 판단</p>
+                    <strong class="case-card-title">끊겼다 다시 들어온 데이터</strong>
+                    <dl class="problem-flow"><div><dt>상황</dt><dd>네트워크가 끊겼다 붙으면 밀린 데이터가 한꺼번에 들어옵니다.</dd></div><div><dt>판단</dt><dd>몰아 받으면 한 환자의 과거 때문에 100명의 현재 판정이 늦어집니다. 경로를 둘로 나누자고 제안했습니다.</dd></div><div><dt>결과</dt><dd>10초 지난 데이터는 알람 경로에서 '판정 불가'로 표시하고, 저장 경로로만 받습니다.</dd></div></dl>
+                </article>
+                <article class="problem-highlight-card">
+                    <p class="step-label">용량 산정</p>
+                    <strong class="case-card-title">큐 상한 20만 → 1만</strong>
+                    <dl class="problem-flow"><div><dt>상황</dt><dd>부하를 걸어도 큐가 꽉 차는 상황이 한 번도 보이지 않았습니다.</dd></div><div><dt>판단</dt><dd>20만 건은 약 200초 분량이라 상한에 닿을 일이 없었습니다. 2초 목표에 맞지 않는 크기였습니다.</dd></div><div><dt>결과</dt><dd>약 30초 분량인 1만 건으로 줄이고, 오래된 것부터 버리게 했습니다(기업 확정).</dd></div></dl>
+                </article>
+                <article class="problem-highlight-card">
+                    <p class="step-label">용량 산정</p>
+                    <strong class="case-card-title">워커 4개 → 6개</strong>
+                    <dl class="problem-flow"><div><dt>상황</dt><dd>모델 1개 기준으로는 워커 4개면 충분했습니다.</dd></div><div><dt>판단</dt><dd>실제 판정은 모델 15개 앙상블이라 계산 기준이 틀렸습니다.</dd></div><div><dt>결과</dt><dd>21개 조합으로 다시 재서 물리 코어 수와 같은 6개로 정했습니다.</dd></div></dl>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section id="architecture" class="case-chapter architecture-section">
+        <div class="chapter-heading">
+            <span>03</span>
+            <div>
+                <p class="eyebrow">Architecture</p>
+                <p class="chapter-title">전체 구조 중 제 범위는 수신부부터 워커까지입니다.</p>
+            </div>
+        </div>
+        <div class="architecture-map" aria-label="architecture">
+            <span>환자 100명</span>
+            <svg class="architecture-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+            <span>수신부</span>
+            <svg class="architecture-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+            <span>MQTT 큐</span>
+            <svg class="architecture-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+            <span>워커 × 6</span>
+            <svg class="architecture-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+            <span>판정 · 간호사 화면</span>
+        </div>
+    </section>
+
+    <section id="result" class="case-chapter case-result-section">
+        <div class="chapter-heading">
+            <span>04</span>
+            <div>
+                <p class="eyebrow">Result</p>
+                <p class="chapter-title">산학 프로젝트 성과발표회에서 발표하고 참가상을 받았습니다.</p>
+            </div>
+        </div>
+        <div class="case-result-grid">
+            <article>
+                <strong>성과</strong>
+                <ul><li>성과발표회 발표 · 참가상</li><li>기업 목표 달성: 판정 지연 p95 149.8ms (목표 2초)</li><li>최종 포스터 · 최종 보고서</li></ul>
+            </article>
+            <article>
+                <strong>기여</strong>
+                <ul><li>수신부 · 큐 · 워커풀 구현</li><li>컨테이너 운영 전환 · 모니터링</li><li>테스트 126개</li></ul>
+            </article>
+            <article>
+                <strong>남은 과제</strong>
+                <ul><li>워커가 죽은 뒤 못 읽은 메시지 재처리</li><li>큐 적체가 약 21분 간격으로 오르는 원인 확인</li></ul>
+            </article>
+        </div>
+    </section>
+
+    <section id="github" class="case-chapter case-github-section">
+        <div class="chapter-heading">
+            <span>05</span>
+            <div>
+                <p class="eyebrow">Repository</p>
+                <p class="chapter-title">기업 과제라 저장소는 비공개입니다. 필요하시면 범위를 협의해 보여드리겠습니다.</p>
+            </div>
+        </div>
+        <div class="github-panel">
+            <a href="https://github.com/alsrbs915-jpg" target="_blank" rel="noreferrer">
+                <span>GitHub Profile</span>
+                <strong>github.com/alsrbs915-jpg</strong>
+            </a>
+            <a href="mailto:alsrbs915@gmail.com">
+                <span>Request</span>
+                <strong>저장소 열람 요청하기</strong>
+            </a>
+            <a href="../../" class="back-link">← 메인 포트폴리오로 돌아가기</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>
